@@ -453,7 +453,10 @@ module tb_wnr00004_system;
     // line: the window is first - 6 + 32k for the first rise after it.
     integer rst_v = 0;
     reg rst1_seen = 1'b0;
-    always @(negedge clk) if (phase == 2'd3 && run && !r_RST1_n) rst1_seen = 1'b1;
+    // Every system clock, not only the comparison points: a collision's reset
+    // moves the gunmen apart, which ends it after 2 clocks. In mid-clock the
+    // gates have settled, so this sees what the registers will
+    always @(negedge clk) if (run && !r_RST1_n) rst1_seen = 1'b1;
     always @(posedge r_RST_n) rst_v = r_V;
     function integer start_line(input integer v, input integer first);
         integer b;
@@ -649,14 +652,15 @@ module tb_wnr00004_system;
         if (cactus_now == cactus0 || r_HIT_COUNT != 4) fail("the cactus set did not change at hit count 4 (QC)");
         dump("after_kills");
 
-        // ---- collision: the gunmen walk into each other
-        walk_v(1, 1, 8);
-        // /RST(1) low at a comparison point; pixels that only touch give a
-        // zero-width glitch there, which no register sees
+        // ---- collision: the gunmen walk into each other, on the same lines
+        // whatever height the last round restarted them at (start_line)
+        walk_to(1, last_v_r);
+        // pixels that only touch give a zero-width glitch on /RST(1), which no
+        // register sees and rst1_seen leaves out
         at_blank; RIGHT_L = 1; LEFT_R = 1;
         n = 0; rst1_seen = 0;
         while (!rst1_seen && n < 120) begin frames(1); n = n + 1; end
-        at_blank; RIGHT_L = 0; LEFT_R = 0;
+        sync; RIGHT_L = 0; LEFT_R = 0;      // before the next frame's step
         frames(3);
         $display("collision: reset after %0d frames; L %0d,%0d R %0d,%0d", n, last_h_l, last_v_l, last_h_r, last_v_r);
         if (last_h_l != 152 || last_h_r != 344) fail("the collision did not reset the round");
