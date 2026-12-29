@@ -39,12 +39,14 @@ LOG=$ROOT/build/mister_template.log
 mkdir -p "$ROOT/build"
 cd "$PRJ"
 rm -rf db incremental_db output_files
-# --flow takes no --set: the seed goes into the .qsf first
-: > "$LOG"
-if [ -n "$SEED" ]; then quartus_sh --set "SEED=$SEED" WesternGun >> "$LOG" 2>&1; fi
-quartus_sh --flow compile WesternGun >> "$LOG" 2>&1 || true
-# quartus_sh --set writes the seed into the .qsf; put the tracked file back
-git -C "$ROOT" checkout -- mister/WesternGun.qsf 2>/dev/null || true
+# SEED goes into the .qsf, and Quartus may rewrite the rest: put back the file
+# as it was, edits and all, however the build ends
+cp -p WesternGun.qsf "$ROOT/build/WesternGun.qsf.before"
+trap 'cp -p "$ROOT/build/WesternGun.qsf.before" "$PRJ/WesternGun.qsf"' EXIT
+if [ -n "$SEED" ]; then
+    sed -i "s/^set_global_assignment -name SEED .*/set_global_assignment -name SEED $SEED/" WesternGun.qsf
+fi
+quartus_sh --flow compile WesternGun > "$LOG" 2>&1 || true
 grep -q "Full Compilation was successful" "$LOG" || { grep -m 20 "^Error" "$LOG"; echo "FAIL: see $LOG"; exit 1; }
 if grep -i "westerngun_proms\|memory file" "$LOG" | grep -i "warning\|error" | grep -v "don't care"; then echo "FAIL: a memory file was not read whole"; exit 1; fi
 grep "Worst-case.*slack" "$LOG" || true
