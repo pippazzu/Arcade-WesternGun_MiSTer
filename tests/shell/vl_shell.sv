@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The core as sys_top sees it: emu (mister/WesternGun.sv) with the real hps_io
-// and arcade_video of mister/sys/, for vl_shell.cpp. The PLL and the sound are
+// The core as sys_top sees it: emu (Arcade-WesternGun.sv) with the real hps_io
+// and arcade_video of sys/, for vl_shell.cpp. The PLL and the sound are
 // left out: neither has a part in the picture. Simulation only; run by
 // tests/run_direct_video.py.
 module pll(input refclk, input rst, output outclk_0, output outclk_1);

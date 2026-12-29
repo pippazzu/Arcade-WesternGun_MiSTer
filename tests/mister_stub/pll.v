@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Simulation stand-in for mister/rtl/pll.v, for tests/tb_westerngun_emu.v
+// Simulation stand-in for rtl/pll.v, for tests/tb_westerngun_emu.v
 // only: outclk_0 at the PLL's 57.25 MHz (period 17.467 ns), outclk_1 at its
 // 119.27 MHz (8.384 ns).
 `timescale 1ns/1ps

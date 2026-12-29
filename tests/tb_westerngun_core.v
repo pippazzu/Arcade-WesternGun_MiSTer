@@ -54,7 +54,7 @@ module tb_westerngun_core;
         .audio(audio)
     );
 
-    // button bits (J1 line of mister/WesternGun.sv)
+    // button bits (J1 line of Arcade-WesternGun.sv)
     localparam B_RIGHT = 0, B_LEFT = 1, B_DOWN = 2, B_UP = 3, B_FIRE = 4,
                B_GUN_UP = 5, B_GUN_DOWN = 6, B_START = 7, B_COIN = 8;
 

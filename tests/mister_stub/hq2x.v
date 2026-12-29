@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Simulation stand-in for the framework's Hq2x (mister/sys/hq2x.sv), which
+// Simulation stand-in for the framework's Hq2x (sys/hq2x.sv), which
 // Icarus cannot elaborate, for tests/tb_westerngun_emu.v only. The
 // scandoubler's timing does not depend on it; its pixels come out black, so
 // the testbench measures only the timing of the scandoubled output.

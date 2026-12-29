@@ -3,7 +3,7 @@
 
     python tests/run_direct_video.py
 
-Builds mister/WesternGun.sv with the real hps_io and arcade_video in Verilator,
+Builds Arcade-WesternGun.sv with the real hps_io and arcade_video in Verilator,
 changes every OSD setting while the core runs, and compares the place and size
 MiSTer holds with the picture at the core's outputs. H sync, which moves the
 picture, must be reported once on Direct Video; nothing else may be. Needs
@@ -18,7 +18,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MISTER = ROOT / 'mister'
 OUT = ROOT / 'tests' / 'build' / 'shell'
 UCRT = Path('C:/msys64/ucrt64')
 sys.path.insert(0, str(ROOT / 'tests'))
@@ -65,15 +64,15 @@ def main():
     run_sim.make_roms.write_hex(OUT / run_sim.make_roms.HEX_NAME)
     (OUT / 'build_id.v').write_text('`define BUILD_DATE "000000"\n')
     mixer = run_sim.video_mixer_for_icarus(OUT / 'video_mixer.sv')
-    sync = run_sim.extract_module(MISTER / 'sys/sys_top.v', 'sync_fix', OUT / 'sync_fix.v')
-    rtl = [*sorted((ROOT / 'rtl').glob('*.v')), ROOT / 'rtl/mister/westerngun_core.v']
-    sys_ = [MISTER / 'sys' / f for f in ('hps_io.sv', 'arcade_video.v', 'gamma_corr.sv',
+    sync = run_sim.extract_module(ROOT / 'sys/sys_top.v', 'sync_fix', OUT / 'sync_fix.v')
+    rtl = [*run_sim.board_files(), ROOT / 'rtl/mister/westerngun_core.v']
+    sys_ = [ROOT / 'sys' / f for f in ('hps_io.sv', 'arcade_video.v', 'gamma_corr.sv',
                                          'scandoubler.v', 'hq2x.sv', 'video_freezer.sv')]
     run(verilator, '--cc', '-O3', '--x-assign', 'fast', '--x-initial', 'fast', '--no-timing',
         '--output-split', '4000', '-Wno-fatal', '-Wno-lint', '-Wno-TIMESCALEMOD', '-Wno-style',
-        '-Wno-PROCASSWIRE', '-Wno-PINMISSING', '-I' + OUT.as_posix(), '-I' + MISTER.as_posix(),
+        '-Wno-PROCASSWIRE', '-Wno-PINMISSING', '-I' + OUT.as_posix(), '-I' + ROOT.as_posix(),
         '--top-module', 'vl_shell', '-Mdir', OUT.as_posix(),
-        *(p.as_posix() for p in [*rtl, ROOT / 'tests/shell/vl_shell.sv', MISTER / 'WesternGun.sv',
+        *(p.as_posix() for p in [*rtl, ROOT / 'tests/shell/vl_shell.sv', ROOT / 'Arcade-WesternGun.sv',
                                  *sys_, sync, mixer]))
     inc = root / 'include'
     flags = ['-O3', '-w', '-faligned-new', '-I', OUT, '-I', inc, '-I', inc / 'vltstd']

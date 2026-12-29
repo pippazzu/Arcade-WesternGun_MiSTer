@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Taito Western Gun (1975): the core for MiSTer-devel's Template_MiSTer
-// framework (mister/WesternGun.sv). Not original circuitry: everything between
+// framework (Arcade-WesternGun.sv). Not original circuitry: everything between
 // the framework and the main board (rtl/westerngun_board.v), so it can be
 // simulated without the framework (tests/tb_westerngun_core.v).
 //

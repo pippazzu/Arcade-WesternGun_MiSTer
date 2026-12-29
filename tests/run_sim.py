@@ -38,22 +38,27 @@ def tool(name: str) -> str:
     sys.exit(f"{name} not found: install Icarus Verilog or put it on PATH")
 
 
-# The emu-level testbench: mister/WesternGun.sv with the framework's own video
+# The emu-level testbench: Arcade-WesternGun.sv with the framework's own video
 # path. sync_fix is defined in sys_top.v, which cannot be simulated whole: it
 # is copied out of it, unchanged, into tests/build/. video_mixer.sv goes in
 # through video_mixer_for_icarus() (below).
 FRAMEWORK = {
     "westerngun_emu": [
-        "mister/WesternGun.sv",
-        "mister/sys/arcade_video.v",
-        "mister/sys/video_freezer.sv",
-        "mister/sys/gamma_corr.sv",
-        "mister/sys/scandoubler.v",
+        "Arcade-WesternGun.sv",
+        "sys/arcade_video.v",
+        "sys/video_freezer.sv",
+        "sys/gamma_corr.sv",
+        "sys/scandoubler.v",
         "tests/mister_stub/hq2x.v",
         "tests/mister_stub/hps_io.v",
         "tests/mister_stub/pll.v",
     ],
 }
+
+
+def board_files() -> list[Path]:
+    """The board in rtl/, without pll.v, the framework's PLL (Altera's models)."""
+    return sorted(p for p in (ROOT / "rtl").glob("*.v") if p.name != "pll.v")
 
 
 def extract_module(source: Path, name: str, target: Path) -> Path:
@@ -66,7 +71,7 @@ def extract_module(source: Path, name: str, target: Path) -> Path:
 
 
 def video_mixer_for_icarus(target: Path) -> Path:
-    """mister/sys/video_mixer.sv with one declaration moved, for Icarus only.
+    """sys/video_mixer.sv with one declaration moved, for Icarus only.
 
     video_mixer declares R_in, G_in and B_in inside the branches of an unnamed
     generate block and uses them after it. Quartus sees them there; Icarus
@@ -76,7 +81,7 @@ def video_mixer_for_icarus(target: Path) -> Path:
     branch declarations into assigns, which is what Quartus builds. Nothing
     else changes; it stops if the template's text is not as expected.
     """
-    text = (ROOT / "mister/sys/video_mixer.sv").read_text(encoding="utf-8")
+    text = (ROOT / "sys/video_mixer.sv").read_text(encoding="utf-8")
     decl = re.compile(r"wire \[[^\]]+\] ([RGB])_in\s*=")
     first = re.search(r"generate\s+if\(GAMMA && HALF_DEPTH\) begin", text)
     if first is None:
@@ -88,7 +93,7 @@ def video_mixer_for_icarus(target: Path) -> Path:
     block = decl.sub(lambda m: f"assign {m.group(1)}_in =", block)
     text = (text[:first.start()] + "wire [DWIDTH_SD:0] R_in, G_in, B_in;\n"
             + block + text[end:])
-    target.write_text("// mister/sys/video_mixer.sv with R_in/G_in/B_in declared before their"
+    target.write_text("// sys/video_mixer.sv with R_in/G_in/B_in declared before their"
                       " generate block (tests/run_sim.py)\n" + text)
     return target
 
@@ -107,7 +112,7 @@ def main() -> None:
     defines = [a for a in sys.argv[2:] if a.startswith("-D")]
     plusargs = [a for a in sys.argv[2:] if not a.startswith("-D")]
     sources = [ROOT / "tests" / f"tb_{name}.v"]
-    sources += sorted((ROOT / "rtl").glob("*.v"))
+    sources += board_files()
     sources += sorted((ROOT / "rtl" / "mister").glob("*.v"))
     sources += sorted((ROOT / "tests" / "ref").glob("*.v"))
 
@@ -116,12 +121,12 @@ def main() -> None:
     includes = []
     if name in FRAMEWORK:
         sources += [ROOT / f for f in FRAMEWORK[name]]
-        sources.append(extract_module(ROOT / "mister/sys/sys_top.v", "sync_fix",
+        sources.append(extract_module(ROOT / "sys/sys_top.v", "sync_fix",
                                       BUILD / "sync_fix.v"))
         sources.append(video_mixer_for_icarus(BUILD / "video_mixer.sv"))
         # Quartus writes build_id.v; the test needs only the name it defines
         (BUILD / "build_id.v").write_text('`define BUILD_DATE "000000"\n')
-        includes = ["-I", str(ROOT / "mister"), "-I", str(BUILD)]
+        includes = ["-I", str(ROOT), "-I", str(BUILD)]
     image = BUILD / f"tb_{name}.vvp"
     subprocess.run(
         [tool("iverilog"), "-g2012", "-Wall", *defines, *includes, "-s", f"tb_{name}",

@@ -1,7 +1,7 @@
 """The P-ROM image for the build and the MiSTer MRA of the Western Gun core.
 
-    python scripts/make_roms.py            write mister/westerngun_proms.hex and
-                                           mra/Western Gun.mra
+    python scripts/make_roms.py            write westerngun_proms.hex and
+                                           releases/Western Gun.mra
     python scripts/make_roms.py --zip      also write build/westerngun.zip and
                                            build/Western Gun (P-ROM zip).mra
     python scripts/make_roms.py --check    fail if the committed MRA differs from what
@@ -31,8 +31,8 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DRAFTS = ROOT / 'prom_draft'
 HEX_NAME = 'westerngun_proms.hex'
-HEX = ROOT / 'mister' / HEX_NAME
-MRA = ROOT / 'mra' / 'Western Gun.mra'
+HEX = ROOT / HEX_NAME
+MRA = ROOT / 'releases' / 'Western Gun.mra'
 ZIP_NAME = 'westerngun.zip'
 ZIP = ROOT / 'build' / ZIP_NAME
 ZIP_MRA = ROOT / 'build' / 'Western Gun (P-ROM zip).mra'

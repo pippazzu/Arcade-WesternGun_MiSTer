@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The emu top (mister/WesternGun.sv) with the framework's own arcade_video
-// (mister/sys/), measured at the emu's video outputs: what MiSTer's analog
+// The emu top (Arcade-WesternGun.sv) with the framework's own arcade_video
+// (sys/), measured at the emu's video outputs: what MiSTer's analog
 // out, direct video and the scaler receive. hps_io and the PLL are
 // simulation stand-ins (tests/mister_stub/); sync_fix is taken from
-// mister/sys/sys_top.v by tests/run_sim.py. Nothing is downloaded: the emu
+// sys/sys_top.v by tests/run_sim.py. Nothing is downloaded: the emu
 // runs on the P-ROM images built into its core (westerngun_proms.hex), which
 // is checked first.
 //

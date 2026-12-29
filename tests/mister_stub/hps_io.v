@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Simulation stand-in for Template_MiSTer's hps_io (mister/sys/hps_io.sv), for
-// tests/tb_westerngun_emu.v only. It has the ports mister/WesternGun.sv uses;
+// Simulation stand-in for Template_MiSTer's hps_io (sys/hps_io.sv), for
+// tests/tb_westerngun_emu.v only. It has the ports Arcade-WesternGun.sv uses;
 // the testbench sets the outputs through the registers below, as the HPS
 // would through the real module.
 `timescale 1ns/1ps

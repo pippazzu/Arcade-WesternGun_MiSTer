@@ -2,7 +2,7 @@
 
 The core runs the main board's section modules (`rtl/`) on MiSTer-devel's own framework,
 [Template_MiSTer](https://github.com/MiSTer-devel/Template_MiSTer), the same way as the
-Fonz core (`mister/` there).
+Fonz core.
 
 ## Layout
 
@@ -11,14 +11,14 @@ Fonz core (`mister/` there).
 | `rtl/westerngun_board.v` | The game top: the main board (WNR00002, WNR00003, WNR00004) as one module, the six section modules joined as the traces connect them, exactly as `tests/tb_wnr00004_system.v` joins its module chain |
 | `rtl/mister/westerngun_core.v` | Everything between the framework and the board: clock enable, P-ROMs, inputs, options, video out, sound. Not original circuitry |
 | `rtl/mister/westerngun_sound.v` | The main board's sound lines to the sound board's pins; the sound board's engine in its own clock, running ahead into a FIFO, and the 192 kHz output |
-| `mister/WesternGun.sv` | The `emu` module: hps_io (OSD, controls, the optional ROM download), the PLL, arcade_video |
-| `mister/sys/` | Template_MiSTer's `sys/` at the commit in `TEMPLATE_REVISION` (811fc6e, 28 December 2026), byte for byte, as in the Fonz core. Never edit it |
-| `mister/TEMPLATE_SYS.txt` | `git ls-tree -r` of that commit's `sys/`, which `scripts/template_project.py --check` compares against |
-| `mister/rtl/pll*` | The template's PLL with its output set to 57.25 MHz (the only change) |
-| `mister/files.qip` | The source list, written by `scripts/template_project.py`; paths point into `rtl/` |
-| `mister/WesternGun.qsf`, `.qpf`, `.srf`, `.sdc` | The template's project files, renamed |
-| `mra/Western Gun.mra` | Written by `scripts/make_roms.py` |
-| `scripts/make_roms.py` | Writes the P-ROM image for the build (`mister/westerngun_proms.hex`, not committed) and the MRA from `prom_draft/`; `--zip` also a ROM zip and its MRA |
+| `Arcade-WesternGun.sv` | The `emu` module: hps_io (OSD, controls, the optional ROM download), the PLL, arcade_video |
+| `sys/` | Template_MiSTer's `sys/` at the commit in `TEMPLATE_REVISION` (811fc6e, 28 December 2026), byte for byte, as in the Fonz core. Never edit it |
+| `TEMPLATE_SYS.txt` | `git ls-tree -r` of that commit's `sys/`, which `scripts/template_project.py --check` compares against |
+| `rtl/pll*` | The template's PLL with its output set to 57.25 MHz (the only change) |
+| `files.qip` | The source list, written by `scripts/template_project.py`; paths point into `rtl/` |
+| `Arcade-WesternGun.qsf`, `.qpf`, `.srf`, `.sdc` | The template's project files, renamed |
+| `releases/Western Gun.mra` | Written by `scripts/make_roms.py` |
+| `scripts/make_roms.py` | Writes the P-ROM image for the build (`westerngun_proms.hex`, not committed) and the MRA from `prom_draft/`; `--zip` also a ROM zip and its MRA |
 | `scripts/build_mister_template.sh` | The Quartus 17.0 build with the slack check |
 | `tests/tb_westerngun_core.v`, `tests/render_core.py` | The core's simulation and its renders |
 | `tests/tb_westerngun_emu.v`, `tests/mister_stub/` | The emu top with the framework's own video path (`arcade_video`), measured at its outputs; stand-ins for hps_io, the PLL and Hq2x |
@@ -62,8 +62,11 @@ their initial state, the game off, and they run from then on. So there is no OSD
 ## P-ROMs
 
 The four P-ROMs have never been dumped. Their images are the drafts in `prom_draft/`
-(`docs/PROM_RECOVERY.md`), and they are built into the RBF, so the core needs no ROM file: copy the
-RBF to `_Arcade/cores/` and `mra/Western Gun.mra` to `_Arcade/`. The MRA names no ROM.
+(`docs/PROM_RECOVERY.md`), and they are built into the RBF, so the core needs no ROM file. The MRA names no ROM.
+
+`releases/` holds the published builds and the MRA, under the names MiSTer's installer
+expects. The installer drops `Arcade-` from the RBF's name. To install by hand, copy the RBF
+to `_Arcade/cores/` as `WesternGun_YYYYMMDD.rbf` and the MRA to `_Arcade/`.
 
 The core holds the 128 bytes in registers and reads them without a clock, as the board
 reads its P-ROMs:
@@ -79,9 +82,9 @@ reads its P-ROMs:
 python scripts/make_roms.py
 ```
 
-writes those 128 bytes as `mister/westerngun_proms.hex` and writes the MRA. The hex file
+writes those 128 bytes as `westerngun_proms.hex` and writes the MRA. The hex file
 is the registers' power-up contents (`PROM_INIT` of `westerngun_core`, set in
-`mister/WesternGun.sv`). It is build output, ignored by git like every ROM image: the
+`Arcade-WesternGun.sv`). It is build output, ignored by git like every ROM image: the
 build script writes it before each compile. Before a compile from the Quartus GUI, run
 `make_roms.py` once.
 
@@ -291,26 +294,26 @@ bash scripts/build_mister_template.sh
 ```
 
 In Git Bash; `SEED=n` for another fitter seed, `PYTHON=python` if `python3` is not on the
-path. It checks `mister/files.qip` and `mister/sys/` (`scripts/template_project.py
---check`), writes the P-ROM image (`scripts/make_roms.py`), compiles `mister/WesternGun.qpf` with Quartus 17.0 (`C:/intelFPGA_lite/17.0` by
+path. It checks `files.qip` and `sys/` (`scripts/template_project.py
+--check`), writes the P-ROM image (`scripts/make_roms.py`), compiles `Arcade-WesternGun.qpf` with Quartus 17.0 (`C:/intelFPGA_lite/17.0` by
 default, `QUARTUS_BIN` to change), fails on a failed compile, a P-ROM image Quartus did not read, or any negative slack, and
-copies the RBF to `build/release/YYYYMMDD/WesternGun_YYYYMMDD.rbf`. It also writes the
+copies the RBF to `build/release/YYYYMMDD/Arcade-WesternGun_YYYYMMDD.rbf`. It also writes the
 sound engine's memories (`python -m model.sound.fixed.gen build/fx_gen`), which a compile
 from the Quartus GUI needs too. The log is
-`build/mister_template.log`, the reports `mister/output_files/`.
+`build/mister_template.log`, the reports `output_files/`.
 
 ## Checks
 
 | Command | What it checks |
 |---|---|
-| `python scripts/template_project.py --check` | `files.qip` is current; every file of `mister/sys/` has the pinned template's blob hash |
+| `python scripts/template_project.py --check` | `files.qip` is current; every file of `sys/` has the pinned template's blob hash |
 | `python scripts/make_roms.py --check` | the MRA is current; the drafts are 4 × 32 bytes |
 | `python tests/run_sim.py westerngun_core_proms` | the built-in P-ROMs: a core with no download holds the drafts at power-on and gives the same picture, clock by clock, as a core that was sent them; a download replaces them |
 | `python tests/run_sim.py westerngun_core` | the core from power-on: download, raster, every pixel's grey, controls, playing time, silence; the gunmen: the whole 190-pixel figure, facing when walking forwards and backwards, a shot through the face is a hit |
 | `python tests/render_core.py` | renders the core's frames and the gunmen enlarged (`gunmen.png`); its start frame against the system test's |
 | `python tests/sound/fx/run.py board shot 0.03` | the sound board's engine against the fixed-point twin, every core's outputs bit for bit (any scenario of `model/sound/check.py`; `ac` for the small-signal pulses) |
-| `python tests/run_sim.py westerngun_emu` | `mister/WesternGun.sv` with the framework's `arcade_video`, measured at the emu's video outputs: CE_PIXEL, line and frame totals and rates, sync widths and porches line by line, for H sync = Standard and Board and with the forced scandoubler; the greys for both Levels and at 75 % |
-| `python tests/run_direct_video.py` | needs Verilator: `mister/WesternGun.sv` with the real `hps_io`; changes every OSD setting and compares the picture's place and size as MiSTer reads them (command 0x23) with the core's outputs |
+| `python tests/run_sim.py westerngun_emu` | `Arcade-WesternGun.sv` with the framework's `arcade_video`, measured at the emu's video outputs: CE_PIXEL, line and frame totals and rates, sync widths and porches line by line, for H sync = Standard and Board and with the forced scandoubler; the greys for both Levels and at 75 % |
+| `python tests/run_direct_video.py` | needs Verilator: `Arcade-WesternGun.sv` with the real `hps_io`; changes every OSD setting and compares the picture's place and size as MiSTer reads them (command 0x23) with the core's outputs |
 
 `tb_westerngun_emu` uses the template's own video modules (`arcade_video`, `video_mixer`,
 `scandoubler`, `gamma_corr`, `video_freezer`, and `sync_fix` copied out of `sys_top.v` at
