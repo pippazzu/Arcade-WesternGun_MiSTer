@@ -81,7 +81,7 @@ localparam CONF_STR = {
 	"V,v",`BUILD_DATE
 };
 
-wire         forced_scandoubler;
+wire         forced_scandoubler, direct_video;
 wire   [1:0] buttons;
 wire [127:0] status;
 wire  [21:0] gamma_bus;
@@ -102,6 +102,11 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.gamma_bus(gamma_bus),
 
 	.forced_scandoubler(forced_scandoubler),
+	.direct_video(direct_video),
+	// H sync = Board moves the picture 16 pixels against sync but keeps its
+	// size, so MiSTer does not see it move. A change here makes it measure
+	// again, for scalers that crop by its Direct Video data
+	.new_vmode(direct_video & status[12]),
 
 	.buttons(buttons),
 	.status(status),

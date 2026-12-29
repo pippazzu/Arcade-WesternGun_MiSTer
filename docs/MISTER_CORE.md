@@ -161,6 +161,11 @@ picture sits 16 pixels later against sync, about 2 µs to the right on the tube.
 logic, the picture, the blanking, the totals and the V sync do not change. **Board** passes
 the timing chain's own `/H-SYNC` through, for a monitor set up for the cabinet.
 
+On Direct Video, MiSTer tells a scaler where the picture starts, and measures it again only
+when its size changes or `new_vmode` does. H sync moves the picture by 16 pixels and keeps
+its size, so `new_vmode` follows it when Direct Video is on. No other setting moves the
+picture (`tests/run_direct_video.py`).
+
 Both are positive pulses into `arcade_video`. The framework fixes the polarity (`sync_fix`)
 and makes composite sync (`csync` in `sys_top.v`) when the MiSTer is set for it. So the
 same core output serves the analog IO board (RGB with separate or composite sync), VGA at
@@ -305,6 +310,7 @@ from the Quartus GUI needs too. The log is
 | `python tests/render_core.py` | renders the core's frames and the gunmen enlarged (`gunmen.png`); its start frame against the system test's |
 | `python tests/sound/fx/run.py board shot 0.03` | the sound board's engine against the fixed-point twin, every core's outputs bit for bit (any scenario of `model/sound/check.py`; `ac` for the small-signal pulses) |
 | `python tests/run_sim.py westerngun_emu` | `mister/WesternGun.sv` with the framework's `arcade_video`, measured at the emu's video outputs: CE_PIXEL, line and frame totals and rates, sync widths and porches line by line, for H sync = Standard and Board and with the forced scandoubler; the greys for both Levels and at 75 % |
+| `python tests/run_direct_video.py` | needs Verilator: `mister/WesternGun.sv` with the real `hps_io`; changes every OSD setting and compares the picture's place and size as MiSTer reads them (command 0x23) with the core's outputs |
 
 `tb_westerngun_emu` uses the template's own video modules (`arcade_video`, `video_mixer`,
 `scandoubler`, `gamma_corr`, `video_freezer`, and `sync_fix` copied out of `sys_top.v` at

@@ -14,6 +14,8 @@ module hps_io #(
     inout  wire [21:0]  gamma_bus,
 
     output wire         forced_scandoubler,
+    output wire         direct_video,
+    input  wire         new_vmode,
     output wire [1:0]   buttons,
     output wire [127:0] status,
     input  wire [15:0]  status_menumask,
@@ -36,6 +38,7 @@ module hps_io #(
     reg [31:0]  joystick_0_r = 32'd0, joystick_1_r = 32'd0;
 
     assign forced_scandoubler = forced_scandoubler_r;
+    assign direct_video   = 1'b0;
     assign buttons        = 2'b00;
     assign status         = status_r;
     assign ioctl_download = ioctl_download_r;

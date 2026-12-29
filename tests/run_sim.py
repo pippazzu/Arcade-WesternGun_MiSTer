@@ -119,7 +119,9 @@ def main() -> None:
         sources.append(extract_module(ROOT / "mister/sys/sys_top.v", "sync_fix",
                                       BUILD / "sync_fix.v"))
         sources.append(video_mixer_for_icarus(BUILD / "video_mixer.sv"))
-        includes = ["-I", str(ROOT / "mister")]
+        # Quartus writes build_id.v; the test needs only the name it defines
+        (BUILD / "build_id.v").write_text('`define BUILD_DATE "000000"\n')
+        includes = ["-I", str(ROOT / "mister"), "-I", str(BUILD)]
     image = BUILD / f"tb_{name}.vvp"
     subprocess.run(
         [tool("iverilog"), "-g2012", "-Wall", *defines, *includes, "-s", f"tb_{name}",
