@@ -12,7 +12,7 @@ Fonz core (`mister/` there).
 | `rtl/mister/westerngun_core.v` | Everything between the framework and the board: clock enable, P-ROMs, inputs, options, video out, sound. Not original circuitry |
 | `rtl/mister/westerngun_sound.v` | The main board's sound lines to the sound board's pins; the sound board's engine in its own clock, running ahead into a FIFO, and the 192 kHz output |
 | `mister/WesternGun.sv` | The `emu` module: hps_io (OSD, controls, the optional ROM download), the PLL, arcade_video |
-| `mister/sys/` | Template_MiSTer's `sys/` at the commit in `TEMPLATE_REVISION` (e901a9f, 3 November 2026), byte for byte, as in the Fonz core. Never edit it |
+| `mister/sys/` | Template_MiSTer's `sys/` at the commit in `TEMPLATE_REVISION` (811fc6e, 28 December 2026), byte for byte, as in the Fonz core. Never edit it |
 | `mister/TEMPLATE_SYS.txt` | `git ls-tree -r` of that commit's `sys/`, which `scripts/template_project.py --check` compares against |
 | `mister/rtl/pll*` | The template's PLL with its output set to 57.25 MHz (the only change) |
 | `mister/files.qip` | The source list, written by `scripts/template_project.py`; paths point into `rtl/` |
