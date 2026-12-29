@@ -4,7 +4,7 @@
 //
 // SOUND_ENGINE = 0: silence.
 //
-// SOUND_ENGINE = 1 (the core's setting, mister/WesternGun.sv): the per-block
+// SOUND_ENGINE = 1 (the core's setting, Arcade-WesternGun.sv): the per-block
 // engine (rtl/sound/fx_board.v: nine fixed-point cores, bit for bit the twin
 // model/sound/fixed, which matches the per-block model and the SPICE
 // reference's 56 features), in its own clock clk_snd (SND_HZ). A sample takes
