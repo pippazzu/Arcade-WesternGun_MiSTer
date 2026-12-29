@@ -69,7 +69,7 @@ def mra_text(with_zip=False):
         '    <setname>westerngun</setname>',
         '    <rbf>WesternGun</rbf>',
         # MAME has no set for this game (checked at 0.289), so no version
-        '    <mameversion>0000</mameversion>',
+        '    <mameversion></mameversion>',
         '    <year>1975</year>',
         '    <manufacturer>Taito</manufacturer>',
         '    <category>Shooter</category>',
