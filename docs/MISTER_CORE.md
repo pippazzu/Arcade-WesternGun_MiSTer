@@ -302,6 +302,11 @@ sound engine's memories (`python -m model.sound.fixed.gen build/fx_gen`), which 
 from the Quartus GUI needs too. The log is
 `build/mister_template.log`, the reports `output_files/`.
 
+The 20261229 build (Quartus 17.0.2 Lite, seed 1): 28,973 of 41,910 ALMs (69 %), 468 of 553
+RAM blocks, 86 of 112 DSP blocks. Smallest slacks over all four corners
+(`quartus_sta --multicorner=on`): setup +0.149 ns, hold +0.046 ns, recovery +4.582 ns,
+removal +0.404 ns.
+
 ## Checks
 
 | Command | What it checks |
